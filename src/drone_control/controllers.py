@@ -36,10 +36,10 @@ def integrate(i: float, e: float, dt: float, limit: float, band: float) -> float
 
 @dataclass
 class CascadePID:
-    """Boucle externe (position → accélération voulue) et boucle interne (roulis → moment).
+    """Boucle externe (position -> accélération voulue) et boucle interne (roulis -> moment).
 
     Vertical : F = m (g + a_z) / cos θ.
-    Latéral : comme ÿ ≈ −g θ, l'angle voulu est θ* = −a_y / g, borné à ±θ_max.
+    Latéral : comme ÿ ~ -g θ, l'angle voulu est θ* = -a_y / g, borné à ±θ_max.
     La boucle interne doit être nettement plus rapide que la boucle externe.
     """
 
@@ -81,7 +81,7 @@ class CascadePID:
 def lqr_gain(A: np.ndarray, B: np.ndarray, Q: np.ndarray, R: np.ndarray) -> tuple[np.ndarray,
                                                                                   np.ndarray]:
     """Gain optimal K = R⁻¹ Bᵀ P, où P résout l'équation de Riccati algébrique continue
-    Aᵀ P + P A − P B R⁻¹ Bᵀ P + Q = 0. Minimise ∫ (xᵀ Q x + uᵀ R u) dt."""
+    Aᵀ P + P A - P B R⁻¹ Bᵀ P + Q = 0. Minimise ∫ (xᵀ Q x + uᵀ R u) dt."""
     P = solve_continuous_are(A, B, Q, R)
     return np.linalg.solve(R, B.T @ P), P
 
@@ -93,7 +93,7 @@ DEFAULT_QI = (4.0, 4.0)  # poids sur ∫e_y et ∫e_z (LQI)
 
 @dataclass
 class LQR:
-    """Retour d'état linéaire quadratique autour du vol stationnaire : u = u₀ − K (x − x_ref).
+    """Retour d'état linéaire quadratique autour du vol stationnaire : u = u₀ - K (x - x_ref).
 
     Avec ``integral=True`` (LQI), l'état est augmenté des intégrales des erreurs de
     position, ce qui annule l'erreur statique sous une perturbation constante (vent).

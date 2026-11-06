@@ -62,7 +62,7 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     for name, (sc, results) in run_all(QuadParams()).items():
-        print(f"\n{name} — {sc.description}")
+        print(f"\n{name} : {sc.description}")
         keys = ("erreur max [m]", "erreur RMS [m]", "erreur finale [m]", "inclinaison max [°]")
         print(f"  {'':<24}" + "".join(f"{k:>22}" for k in keys))
         for r in results:

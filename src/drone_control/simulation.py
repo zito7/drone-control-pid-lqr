@@ -26,7 +26,7 @@ def no_wind(_t: float) -> tuple[float, float]:
 class Scenario:
     name: str
     duration: float
-    reference: Vector  # t → (y, z, ẏ, ż)
+    reference: Vector  # t -> (y, z, ẏ, ż)
     wind: Wind = no_wind
     description: str = ""
 
@@ -48,14 +48,14 @@ def constant_wind_scenario(speed: float = 5.0, at: float = 1.0, duration: float 
 
 def gust_scenario(peak: float = 8.0, at: float = 1.0, length: float = 2.0, duration: float = 8.0
                   ) -> Scenario:
-    """Rafale « 1 − cosinus », forme normalisée utilisée en certification aéronautique."""
+    """Rafale « 1 - cosinus », forme normalisée utilisée en certification aéronautique."""
     def wind(t: float) -> tuple[float, float]:
         s = t - at
         return (0.5 * peak * (1 - math.cos(2 * math.pi * s / length))
                 if 0 <= s <= length else 0.0, 0.0)
 
     return Scenario("Rafale", duration, lambda t: (0.0, 0.0, 0.0, 0.0), wind,
-                    description=f"Rafale 1 − cos de {peak} m/s sur {length} s.")
+                    description=f"Rafale 1 - cos de {peak} m/s sur {length} s.")
 
 
 def circle_scenario(radius: float = 1.5, period: float = 8.0, duration: float = 16.0
@@ -92,7 +92,7 @@ class Result:
 
 def simulate(params: QuadParams, controller, scenario: Scenario, dt: float = 0.005,
              x0: np.ndarray | None = None) -> Result:
-    """Boucle fermée : à chaque pas, mesure → commande → mélange/saturation → RK4."""
+    """Boucle fermée : à chaque pas, mesure -> commande -> mélange/saturation -> RK4."""
     controller.reset()
     n = int(round(scenario.duration / dt)) + 1
     t = np.arange(n) * dt
@@ -144,6 +144,6 @@ def metrics(r: Result, last: float = 1.0) -> dict[str, float]:
         "erreur RMS [m]": float(np.sqrt(np.mean(err**2))),
         "erreur finale [m]": float(err[tail].mean()),
         "inclinaison max [°]": float(np.degrees(np.abs(r.x[:, 2]).max())),
-        "énergie de commande [N²·s]": float(np.sum(r.rotors**2) * dt),
+        "énergie de commande [N²*s]": float(np.sum(r.rotors**2) * dt),
         "saturation [%]": float(100 * sat),
     }

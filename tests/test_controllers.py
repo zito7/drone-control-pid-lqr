@@ -39,7 +39,7 @@ def test_lqr_vertical_channel_matches_double_integrator_formula():
 
 def test_lqr_wind_offset_matches_linear_prediction():
     """Sous vent constant, le LQR garde une erreur statique. Le modèle linéaire la prédit :
-    0 = (A − BK) x + E d  ⇒  x = −(A − BK)⁻¹ E d, avec d = c w / m sur ÿ."""
+    0 = (A - BK) x + E d  =>  x = -(A - BK)⁻¹ E d, avec d = c w / m sur ÿ."""
     wind = 5.0
     c = LQR(P, DT)
     A, B = linearize(P)
@@ -89,7 +89,7 @@ def test_time_step_convergence():
 
 
 def test_step_metrics_on_known_first_order_response():
-    """y = 1 − e^(−t/τ) : montée 10-90 % = τ ln 9, réponse à 2 % = τ ln 50."""
+    """y = 1 - e^(-t/τ) : montée 10-90 % = τ ln 9, réponse à 2 % = τ ln 50."""
     from drone_control.simulation import Result
 
     tau = 0.5

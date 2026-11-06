@@ -22,13 +22,13 @@ from drone_control import LQR, PID, SCENARIOS, CascadePID, QuadParams, metrics, 
 from drone_control.controllers import DEFAULT_Q, DEFAULT_QI, DEFAULT_R
 from drone_control.simulation import step_metrics
 
-st.set_page_config(page_title="Drone : PID vs LQR", page_icon="🚁", layout="wide")
+st.set_page_config(page_title="Drone : PID vs LQR", layout="wide")
 COLORS = {"PID en cascade": "#e8833a", "LQR": "#2a6fdb", "LQI (LQR + intégrale)": "#2a9d8f"}
 DT = 0.005
 
 # --- Paramètres ---------------------------------------------------------------
 
-st.sidebar.header("🎯 Scénario")
+st.sidebar.header("Scénario")
 scenario_name = st.sidebar.selectbox("Scénario", list(SCENARIOS), key="scenario")
 if scenario_name == "Échelon":
     sc = SCENARIOS[scenario_name](y=st.sidebar.slider("Déplacement latéral [m]", 0.5, 4.0, 2.0),
@@ -43,14 +43,14 @@ else:
     sc = SCENARIOS[scenario_name](radius=st.sidebar.slider("Rayon [m]", 0.5, 3.0, 1.5),
                                   period=st.sidebar.slider("Période [s]", 4.0, 16.0, 8.0))
 
-st.sidebar.header("🚁 Drone")
+st.sidebar.header("Drone")
 params = QuadParams(
     mass=st.sidebar.slider("Masse [kg]", 0.5, 2.0, 1.0, 0.1),
-    drag=st.sidebar.slider("Traînée [N·s/m]", 0.0, 1.0, 0.25, 0.05),
+    drag=st.sidebar.slider("Traînée [N*s/m]", 0.0, 1.0, 0.25, 0.05),
 )
-st.sidebar.caption("Bras de 0,2 m, inertie 0,01 kg·m², poussée max 9,81 N par rotor.")
+st.sidebar.caption("Bras de 0,2 m, inertie 0,01 kg*m², poussée max 9,81 N par rotor.")
 
-st.sidebar.header("🎛️ Réglages")
+st.sidebar.header("Réglages")
 with st.sidebar.expander("PID en cascade"):
     kp_y = st.slider("Kp latéral", 0.5, 10.0, 4.0, 0.5)
     ki_y = st.slider("Ki latéral", 0.0, 5.0, 1.5, 0.1)
@@ -88,7 +88,7 @@ if not controllers:
     st.stop()
 
 
-@st.cache_data(show_spinner="Simulation…", max_entries=64)
+@st.cache_data(show_spinner="Simulation...", max_entries=64)
 def run(_controller, key: str, _params, _sc):
     return simulate(_params, _controller, _sc, DT)
 
@@ -138,10 +138,10 @@ anim.update_layout(
     xaxis=dict(range=xr, title="y [m]"), yaxis=dict(range=zr, title="z [m]", scaleanchor="x"),
     legend=dict(orientation="h", x=1, xanchor="right", y=1.1),
     updatemenus=[dict(type="buttons", x=0, y=1.14, xanchor="left", direction="left", buttons=[
-        dict(label="▶ Lecture", method="animate",
+        dict(label="Lecture", method="animate",
              args=[None, dict(frame=dict(duration=50, redraw=False), fromcurrent=True,
                               transition=dict(duration=0))]),
-        dict(label="⏸ Pause", method="animate",
+        dict(label="Pause", method="animate",
              args=[[None], dict(frame=dict(duration=0, redraw=False), mode="immediate")]),
     ])],
     sliders=[dict(currentvalue=dict(prefix="t = ", suffix=" s"), pad=dict(t=40),
@@ -160,7 +160,7 @@ rows = []
 for res in results:
     m = metrics(res)
     row = {"contrôleur": res.controller,
-           **{k: round(v, 3) for k, v in m.items() if k != "énergie de commande [N²·s]"}}
+           **{k: round(v, 3) for k, v in m.items() if k != "énergie de commande [N²*s]"}}
     if scenario_name == "Échelon":
         target = sc.reference(sc.duration)[0]
         sm = step_metrics(res, 0, 0.5, target)

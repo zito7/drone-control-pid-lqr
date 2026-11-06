@@ -46,7 +46,7 @@ def test_mix_round_trip_and_saturation():
 
 
 def test_free_fall_and_constant_torque_with_rk4():
-    """Solutions analytiques : chute libre z = −g t²/2, rotation θ = M t² / (2 I)."""
+    """Solutions analytiques : chute libre z = -g t²/2, rotation θ = M t² / (2 I)."""
     from drone_control.simulation import Scenario, simulate
 
     class Constant:

@@ -96,10 +96,10 @@ La prochaine étape serait d'ajouter du bruit sur les capteurs et un filtre de K
 
 ```
 src/drone_control/
-├── model.py        # dynamique, mélange des rotors, linéarisation
-├── controllers.py  # PID en cascade, LQR, LQI
-├── simulation.py   # boucle fermée, scénarios, mesures
-└── __main__.py     # comparaison en ligne de commande
+  model.py        # dynamique, mélange des rotors, linéarisation
+  controllers.py  # PID en cascade, LQR, LQI
+  simulation.py   # boucle fermée, scénarios, mesures
+  __main__.py     # comparaison en ligne de commande
 streamlit_app.py
 tests/
 ```
