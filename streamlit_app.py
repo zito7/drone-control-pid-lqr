@@ -79,9 +79,9 @@ chosen = st.sidebar.multiselect("Contrôleurs affichés", [c.name for c in contr
 controllers = [c for c in controllers if c.name in chosen]
 
 st.title("Drone : PID vs LQR")
-st.caption("Quadrirotor plan non linéaire · PID en cascade, LQR et LQI · vent, rafales, "
-           "saturation des rotors · commande numérique à 200 Hz — [code source]"
-           "(https://github.com/zito7/drone-control-pid-lqr)")
+st.caption("Trois pilotes, le même drone, le même vent. Changez les réglages dans la barre "
+           "de gauche et lancez l'animation. Le [code est sur GitHub]"
+           "(https://github.com/zito7/drone-control-pid-lqr).")
 st.markdown(f"**{sc.name}** : {sc.description}")
 if not controllers:
     st.info("Choisissez au moins un contrôleur.")
