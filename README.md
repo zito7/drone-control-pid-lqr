@@ -1,55 +1,54 @@
-# Drone : PID vs LQR
+# Drone : PID contre LQR
 
 [![CI](https://github.com/zito7/drone-control-pid-lqr/actions/workflows/ci.yml/badge.svg)](https://github.com/zito7/drone-control-pid-lqr/actions/workflows/ci.yml)
 [![Démo Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/)
 
-Simulateur de quadrirotor en Python qui compare trois lois de commande sous perturbations : un **PID en cascade**, un **LQR** (régulateur linéaire quadratique) et un **LQI** (LQR avec action intégrale). La dynamique est non linéaire, les rotors saturent, le vent souffle par rafales et la commande est numérique à 200 Hz. Une interface Streamlit permet de régler les gains et de voir les drones voler côte à côte.
+En cours de commande, on apprend le PID et le LQR sur papier, mais on les voit rarement se battre contre le même coup de vent. J'ai donc construit un drone simulé et je lui ai donné trois pilotes : un PID en cascade, un LQR et un LQR avec action intégrale (LQI). Les trois volent côte à côte dans la démo, et on peut changer leurs réglages en direct.
 
-> *EN — Planar quadrotor simulator comparing cascaded PID, LQR and LQI control under wind gusts, with nonlinear dynamics, rotor saturation and a 200 Hz digital controller. Validated against analytic solutions; interactive Streamlit app with animation.*
+Le drone n'est pas idéal : sa dynamique est non linéaire, ses rotors ont une poussée maximale, le vent souffle par rafales et la commande n'est recalculée que 200 fois par seconde, comme sur un vrai autopilote.
 
-C'est le troisième volet de mon portfolio, après le [simulateur de trajectoire de fusée](https://github.com/zito7/rocket-trajectory-sim) et l'[outil de mécanique orbitale](https://github.com/zito7/orbital-mechanics-tool) : trajectoire → orbite → **contrôle**.
+C'est le troisième volet de mon portfolio, après le [simulateur de fusée](https://github.com/zito7/rocket-trajectory-sim) et l'[outil de mécanique orbitale](https://github.com/zito7/orbital-mechanics-tool).
 
-**▶️ [Essayer la démo en ligne](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/)** : réglez les gains et regardez les trois drones voler.
+[Essayer la démo](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/) : réglez les gains et regardez les trois drones voler.
 
-[![Interface Streamlit](docs/app.png)](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/)
+*English: a planar quadrotor simulator comparing cascaded PID, LQR and LQI under wind gusts, with nonlinear dynamics, rotor saturation and a 200 Hz controller, checked against analytic solutions.*
 
-## Démarrage rapide
+[![L'application](docs/app.png)](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/)
+
+## L'essayer chez soi
 
 ```bash
 git clone https://github.com/zito7/drone-control-pid-lqr
 cd drone-control-pid-lqr
 pip install -e ".[dev]"
 
-streamlit run streamlit_app.py      # interface interactive avec animation
-python -m drone_control --plot docs # compare les contrôleurs sur chaque scénario
+streamlit run streamlit_app.py
+python -m drone_control --plot docs    # compare les trois pilotes sur chaque scénario
 pytest
 ```
 
-## Résultats
+## Ce que ça donne
 
-Avec les réglages par défaut (drone de 1 kg, poussée/poids de 2) :
+J'ai testé les trois pilotes sur quatre situations, avec un drone de 1 kg capable de soulever deux fois son poids.
 
-| Scénario | Indicateur | PID en cascade | LQR | LQI |
+| Situation | Ce qu'on mesure | PID | LQR | LQI |
 |---|---|---|---|---|
-| **Échelon** (2 m latéral, 1 m vertical) | dépassement / temps de réponse à 2 % | 3,5 % / 5,6 s | **0 % / 1,7 s** | 2,3 % / 2,0 s |
-| **Vent constant** (5 m/s) | erreur finale | **0** | 0,157 m | **0** |
-| **Rafale** 1 − cos (8 m/s, 2 s) | écart maximal | 0,33 m | 0,21 m | **0,17 m** |
-| **Cercle** (r = 1,5 m, 8 s) | erreur RMS | 0,23 m | 0,11 m | **0,09 m** |
+| Déplacement de 2 m sur le côté et 1 m vers le haut | dépassement, temps pour se stabiliser | 3,5 %, 5,6 s | 0 %, 1,7 s | 2,3 %, 2,0 s |
+| Vent constant de 5 m/s | écart final à la consigne | 0 | 15,7 cm | 0 |
+| Rafale de 8 m/s pendant 2 s | écart maximal | 33 cm | 21 cm | 17 cm |
+| Suivi d'un cercle de 1,5 m | erreur moyenne | 23 cm | 11 cm | 9 cm |
 
-![Vent constant : le LQR garde une erreur statique, le PID et le LQI la corrigent](docs/wind.png)
+![Sous un vent constant, le LQR garde un écart, le PID et le LQI le rattrapent](docs/wind.png)
 
-**Ce qu'on en retient**
+Le LQR gagne nettement sur le déplacement : il agit sur la position, la vitesse et l'inclinaison en même temps, au lieu d'empiler des boucles comme le PID. Par contre, sous un vent constant, il reste bloqué à 15,7 cm de sa cible et n'y revient jamais. Il lui manque une action intégrale. Le LQI la lui ajoute, et l'écart disparaît, comme avec le terme I du PID.
 
-- **Le LQR est le plus rapide et le mieux amorti sur l'échelon.** Il agit sur tout l'état à la fois (position, vitesse, angle), au lieu d'empiler des boucles comme le PID.
-- **Sans intégrale, le LQR ne compense pas un vent constant.** Il s'équilibre à 15,7 cm de la consigne, exactement l'écart que prédit le modèle linéaire (voir Validation). Le LQI ajoute l'intégrale de l'erreur à l'état et ramène cet écart à zéro, comme le terme I du PID.
-- **Le LQR perd aussi 8 mm d'altitude sous le vent.** Le drone s'incline de 7,3°, ce qui correspond à $\arctan(c\,w / m g)$, et sa poussée verticale devient $F\cos\theta$. Le PID compense ce facteur (terme $1/\cos\theta$), alors que le LQR, linéarisé autour de $\theta = 0$, ne le voit pas. C'est une limite concrète de la linéarisation.
-- **La comparaison dépend des réglages.** Les gains du PID ont été ajustés à la main, et un PID mieux réglé réduirait l'écart. L'interface permet de faire varier tous les gains et les poids Q et R pour le constater.
+Un détail que je n'avais pas prévu : sous le vent, le LQR perd aussi 8 mm d'altitude. Le drone s'incline de 7,3° pour résister au vent, ce qui correspond exactement à $\arctan(c\,w / m g)$. Sa poussée verticale ne vaut plus que $F\cos\theta$. Le PID corrige ce facteur, alors que le LQR, calculé pour un drone à plat, ne le voit pas. C'est une limite très concrète de la linéarisation.
 
-## Comment ça marche
+Une précision honnête : j'ai réglé les gains du PID à la main. Avec un meilleur réglage, l'écart avec le LQR se réduirait. Ce tableau compare mes réglages, pas les méthodes dans l'absolu. La démo permet justement de jouer avec les gains et les poids pour le constater.
 
-### Modèle (`model.py`)
+## Le modèle
 
-On modélise un quadrirotor dans un plan : mouvement latéral $y$, vertical $z$ et roulis $\theta$. Deux rotors à $\pm L$ du centre produisent $f_1, f_2 \in [0, f_{\max}]$, d'où une poussée $F = f_1 + f_2$ et un moment $M = (f_2 - f_1)L$ :
+Le drone se déplace dans un plan : de côté ($y$), en hauteur ($z$) et en roulis ($\theta$). Ses deux rotors, placés à une distance $L$ du centre, produisent des poussées $f_1$ et $f_2$, d'où une poussée totale $F = f_1 + f_2$ et un moment $M = (f_2 - f_1)L$ :
 
 $$
 m\ddot y = -F\sin\theta - c(\dot y - w_y), \qquad
@@ -57,72 +56,52 @@ m\ddot z = F\cos\theta - mg - c(\dot z - w_z), \qquad
 I\ddot\theta = M
 $$
 
-Le vent $(w_y, w_z)$ est une vitesse d'air, et la traînée est proportionnelle à la vitesse relative. Autour du vol stationnaire ($\theta = 0$, $F = mg$), le modèle linéarisé donne $\ddot y \approx -g\theta$ : pour avancer, le drone doit d'abord s'incliner.
+Le vent $(w_y, w_z)$ est une vitesse d'air, et la traînée dépend de la vitesse du drone par rapport à cet air. Près du vol stationnaire, $\ddot y \approx -g\theta$ : pour avancer, le drone doit d'abord s'incliner. Tout le comportement du PID en cascade découle de là.
 
-### PID en cascade
+## Les trois pilotes
 
-1. La **boucle externe** transforme l'erreur de position en accélération voulue $a_y, a_z$ (PID).
-2. On en déduit la poussée $F = m(g + a_z)/\cos\theta$ et l'inclinaison voulue $\theta^* = -a_y/g$, bornée à ±30°.
-3. La **boucle interne** de roulis, environ six fois plus rapide, suit $\theta^*$ (PD).
+Le **PID en cascade** a deux étages. Le premier transforme l'erreur de position en accélération voulue. On en tire la poussée, $F = m(g + a_z)/\cos\theta$, et l'inclinaison à prendre, $\theta^* = -a_y/g$, limitée à 30°. Le second étage, environ six fois plus rapide, ajuste l'inclinaison.
 
-### LQR et LQI (`controllers.py`)
+Le **LQR** cherche la commande qui minimise $J = \int (x^\top Q x + u^\top R u)\,dt$ pour le modèle linéarisé. On obtient son gain en résolvant l'équation de Riccati, ce que fait `scipy.linalg.solve_continuous_are`. Les poids $Q$ et $R$ disent ce qui compte le plus : rester sur la cible, ou économiser les moteurs.
 
-Le gain $K$ minimise $J = \int (x^\top Q x + u^\top R u)\,dt$ sur le modèle linéarisé. On l'obtient en résolvant l'équation de Riccati algébrique $A^\top P + PA - PBR^{-1}B^\top P + Q = 0$ (`scipy.linalg.solve_continuous_are`), puis $K = R^{-1}B^\top P$.
+Le **LQI**, c'est le même LQR, auquel on ajoute l'intégrale des erreurs de position.
 
-Le **LQI** augmente l'état avec $\int e_y$ et $\int e_z$, ce qui annule l'erreur statique sous une perturbation constante.
+## Ce qui n'a pas marché du premier coup
 
-### Simulation (`simulation.py`)
+La première fois que j'ai lancé le LQI sur un déplacement de 2 m, le drone s'est retourné. Pendant toute la manœuvre, l'intégrale accumulait une erreur énorme, puis elle se « vidait » d'un coup. C'est l'emballement de l'intégrale, ou *windup*. Je n'intègre maintenant l'erreur que quand le drone est à moins de 50 cm de sa cible.
 
-La commande est calculée toutes les 5 ms et maintenue constante entre deux calculs (bloqueur d'ordre zéro), comme sur un vrai autopilote. Les commandes passent par le mélangeur des rotors et sont saturées. La dynamique non linéaire est intégrée par Runge-Kutta 4.
+Le LQR, lui, inclinait le drone à 66° sur ce même déplacement. Son gain est calculé pour de petits écarts autour du vol stationnaire, pas pour une erreur de 2 m. J'ai limité l'erreur de position qu'il voit à 1 m : le drone ne « regarde » jamais la cible à plus d'un mètre, comme s'il suivait une trajectoire générée progressivement.
 
-### Trois problèmes rencontrés, et leur solution
+Enfin, le PID était lent pour la même raison que le LQI. La même correction l'a réglé.
 
-1. **L'intégrale s'emballait** (*windup*). Sur un échelon de 2 m, le LQI accumulait une erreur énorme pendant le transitoire, puis le drone se retournait. La solution est l'**intégration conditionnelle** : on n'intègre l'erreur qu'à moins de 0,5 m de la consigne.
-2. **Le LQR inclinait le drone à 66°.** Calculé près du vol stationnaire, le gain réclamait une inclinaison irréaliste face à une erreur de 2 m. La solution est de **saturer l'erreur de position** à ±1 m. Le drone ne « voit » la consigne qu'à 1 m au plus, comme avec un générateur de trajectoire.
-3. **Le PID réagissait lentement** à cause du même emballement de l'intégrale. La même intégration conditionnelle l'a corrigé.
+## Comment je sais que c'est juste
 
-## Validation
+Je compare le simulateur à des cas dont je connais la réponse exacte :
 
-Les tests (`pytest`, exécutés à chaque push sur Python 3.11 à 3.13) s'appuient sur des solutions analytiques :
+- mes matrices de linéarisation correspondent au calcul numérique des dérivées de la dynamique complète ;
+- la chute libre donne $z = -gt^2/2$ et la rotation sous moment constant $\theta = Mt^2/2I$, à 10⁻⁹ près ;
+- sans traînée, l'axe vertical est un double intégrateur, dont le gain LQR a une formule fermée, et le solveur la retrouve ;
+- l'écart du LQR sous le vent correspond, à 2 % près, à ce que prédit le modèle linéaire, $x_{ss} = -(A - BK)^{-1}E\,d$ ;
+- dans les quatre situations, les trois pilotes restent stables, sous 45° d'inclinaison et dans les limites des rotors.
 
-- **Linéarisation** : les matrices $A$ et $B$ coïncident avec le jacobien numérique de la dynamique non linéaire.
-- **Solutions exactes** : chute libre $z = -gt^2/2$ et rotation sous moment constant $\theta = Mt^2/2I$, vérifiées à 10⁻⁹ près par l'intégrateur RK4.
-- **Riccati** : le résidu de l'équation est inférieur à 10⁻⁸, et tous les pôles en boucle fermée sont stables.
-- **Formule fermée** : sans traînée, l'axe vertical est un double intégrateur. Son gain LQR a une expression analytique, $K = m\left[\sqrt{q_1/r'},\ \sqrt{q_2/r' + 2\sqrt{q_1/r'}}\right]$ avec $r' = r\,m^2$, que le solveur retrouve à 10⁻⁹ près.
-- **Erreur statique sous le vent** : la valeur prédite par le modèle linéaire, $x_{ss} = -(A - BK)^{-1}E\,d$, correspond à la simulation non linéaire à 2 % près. Le PID et le LQI la ramènent à moins de 5 mm.
-- **Robustesse** : dans les quatre scénarios, les trois contrôleurs restent stables, sous 45° d'inclinaison et dans les limites des rotors.
-- **Métriques et pas de temps** : les indicateurs sont vérifiés sur une réponse du premier ordre connue ($\tau\ln 9$, $\tau\ln 50$), et le résultat converge quand on réduit le pas de temps.
-- **Interface** : l'application est exécutée sans navigateur dans chaque scénario.
+Les tests tournent à chaque push sur Python 3.11, 3.12 et 3.13.
 
 ## Limites
 
-- **Modèle plan** : seulement le roulis, pas de lacet ni de tangage. Un vrai quadrirotor a 6 degrés de liberté.
-- **Rotors idéaux** : la poussée change instantanément, alors qu'un moteur réel a une constante de temps de quelques dizaines de millisecondes.
-- **État parfaitement connu** : pas de bruit de capteur ni d'estimateur (filtre de Kalman).
-- **Aérodynamique** : traînée linéaire, sans effet de sol.
-- **Comparaison dépendante des réglages** : les conclusions valent pour ces gains, qui ne sont pas optimaux pour le PID.
+Le modèle reste en 2D : un vrai quadrirotor a six degrés de liberté. Les moteurs réagissent instantanément, alors que les vrais mettent quelques dizaines de millisecondes. Le drone connaît son état parfaitement, sans bruit de capteur. La traînée est linéaire et il n'y a pas d'effet de sol.
 
-## Feuille de route
+La prochaine étape serait d'ajouter du bruit sur les capteurs et un filtre de Kalman, puis de régler le PID par optimisation pour rendre la comparaison plus équitable.
 
-- [ ] Bruit de capteurs et filtre de Kalman (LQG)
-- [ ] Dynamique des moteurs
-- [ ] Réglage automatique du PID par optimisation, pour une comparaison plus équitable
-- [ ] Modèle 3D à 6 degrés de liberté
-- [x] [Démo en ligne](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/) sur Streamlit Community Cloud
-
-## Structure
+## Organisation du code
 
 ```
 src/drone_control/
-├── model.py        # dynamique non linéaire, mélangeur, linéarisation
-├── controllers.py  # PID en cascade, LQR, LQI, anti-windup
-├── simulation.py   # boucle fermée RK4 + bloqueur d'ordre zéro, scénarios, métriques
-└── __main__.py     # comparaison en ligne de commande et figures
-streamlit_app.py    # interface interactive avec animation
-tests/              # tests pytest
-docs/               # figures (step, wind, gust, circle)
+├── model.py        # dynamique, mélange des rotors, linéarisation
+├── controllers.py  # PID en cascade, LQR, LQI
+├── simulation.py   # boucle fermée, scénarios, mesures
+└── __main__.py     # comparaison en ligne de commande
+streamlit_app.py
+tests/
 ```
 
-## Licence
-
-MIT
+Licence MIT.
