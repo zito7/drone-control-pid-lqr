@@ -2,6 +2,14 @@
 
 from __future__ import annotations
 
+# Charge le code du dépôt (src/) plutôt qu'une copie installée : sur Streamlit Cloud,
+# le paquet n'est réinstallé que si requirements.txt change, et une copie périmée
+# provoquerait une ImportError après chaque ajout de fonction.
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
 import math
 
 import numpy as np
@@ -142,7 +150,7 @@ anim.update_layout(
                          for f in anim.frames[::4]])],
 )
 
-st.plotly_chart(anim, use_container_width=True)
+st.plotly_chart(anim, width="stretch")
 if scenario_name in ("Vent constant", "Rafale"):
     st.caption("Le vent souffle vers +y : il pousse le drone vers la droite.")
 
@@ -160,7 +168,7 @@ for res in results:
         row["réponse 2 % y [s]"] = round(sm["temps de réponse 2 % [s]"], 2)
     rows.append(row)
 st.subheader("Performances")
-st.dataframe(pd.DataFrame(rows).set_index("contrôleur"), use_container_width=True)
+st.dataframe(pd.DataFrame(rows).set_index("contrôleur"), width="stretch")
 st.caption("Erreur = distance entre le drone et la consigne. Erreur finale = moyenne sur la "
               "dernière seconde. Saturation = part du temps où un rotor est à 0 ou au maximum.")
 
@@ -187,7 +195,7 @@ for res in results:
 fig.add_hline(y=params.max_rotor_thrust, line=dict(color="gray", dash="dot"), row=2, col=2)
 fig.update_xaxes(title_text="Temps [s]", row=2)
 fig.update_layout(height=620, margin=dict(t=40, b=40), legend=dict(orientation="h", y=-0.1))
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 st.caption("Poussée des rotors : trait plein = rotor gauche, pointillé = rotor droit ; la ligne "
            "grise marque la poussée maximale.")
 
