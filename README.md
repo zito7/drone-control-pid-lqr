@@ -1,6 +1,7 @@
 # Drone : PID vs LQR
 
 [![CI](https://github.com/zito7/drone-control-pid-lqr/actions/workflows/ci.yml/badge.svg)](https://github.com/zito7/drone-control-pid-lqr/actions/workflows/ci.yml)
+[![Démo Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/)
 
 Simulateur de quadrirotor en Python qui compare trois lois de commande sous perturbations : un **PID en cascade**, un **LQR** (régulateur linéaire quadratique) et un **LQI** (LQR avec action intégrale). La dynamique est non linéaire, les rotors saturent, le vent souffle par rafales et la commande est numérique à 200 Hz. Une interface Streamlit permet de régler les gains et de voir les drones voler côte à côte.
 
@@ -8,7 +9,9 @@ Simulateur de quadrirotor en Python qui compare trois lois de commande sous pert
 
 C'est le troisième volet de mon portfolio, après le [simulateur de trajectoire de fusée](https://github.com/zito7/rocket-trajectory-sim) et l'[outil de mécanique orbitale](https://github.com/zito7/orbital-mechanics-tool) : trajectoire → orbite → **contrôle**.
 
-![Interface Streamlit](docs/app.png)
+**▶️ [Essayer la démo en ligne](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/)** : réglez les gains et regardez les trois drones voler.
+
+[![Interface Streamlit](docs/app.png)](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/)
 
 ## Démarrage rapide
 
@@ -105,7 +108,7 @@ Les tests (`pytest`, exécutés à chaque push sur Python 3.11 à 3.13) s'appuie
 - [ ] Dynamique des moteurs
 - [ ] Réglage automatique du PID par optimisation, pour une comparaison plus équitable
 - [ ] Modèle 3D à 6 degrés de liberté
-- [ ] Démo en ligne sur Streamlit Community Cloud
+- [x] [Démo en ligne](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/) sur Streamlit Community Cloud
 
 ## Structure
 
