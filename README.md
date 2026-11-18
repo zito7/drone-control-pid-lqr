@@ -1,7 +1,7 @@
 # Drone : PID contre LQR
 
 [![CI](https://github.com/zito7/drone-control-pid-lqr/actions/workflows/ci.yml/badge.svg)](https://github.com/zito7/drone-control-pid-lqr/actions/workflows/ci.yml)
-[![Démo Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/)
+[![Démo Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://drone-control-pid-lqr-pkytqtyhknw7qy5otfxgrl.streamlit.app/)
 
 En cours de commande, on apprend le PID et le LQR sur papier, mais on les voit rarement se battre contre le même coup de vent. J'ai donc construit un drone simulé et je lui ai donné trois pilotes : un PID en cascade, un LQR et un LQR avec action intégrale (LQI). Les trois volent côte à côte dans la démo, et on peut changer leurs réglages en direct.
 
@@ -9,11 +9,11 @@ Le drone n'est pas idéal : sa dynamique est non linéaire, ses rotors ont une p
 
 C'est le troisième volet de mon portfolio, après le [simulateur de fusée](https://github.com/zito7/rocket-trajectory-sim) et l'[outil de mécanique orbitale](https://github.com/zito7/orbital-mechanics-tool).
 
-[Essayer la démo](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/) : réglez les gains et regardez les trois drones voler.
+[Essayer la démo](https://drone-control-pid-lqr-pkytqtyhknw7qy5otfxgrl.streamlit.app/) : réglez les gains et regardez les trois drones voler.
 
 *English: a planar quadrotor simulator comparing cascaded PID, LQR and LQI under wind gusts, with nonlinear dynamics, rotor saturation and a 200 Hz controller, checked against analytic solutions.*
 
-[![L'application](docs/app.png)](https://drone-control-pid-lqr-bqu2n7ak5gog33yfndbhxn.streamlit.app/)
+[![L'application](docs/app.png)](https://drone-control-pid-lqr-pkytqtyhknw7qy5otfxgrl.streamlit.app/)
 
 ## L'essayer chez soi
 
