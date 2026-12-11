@@ -9,9 +9,9 @@ En cours de commande, on apprend le PID et le LQR sur papier, mais on les voit r
 
 Le drone n'est pas idéal : sa dynamique est non linéaire, ses rotors ont une poussée maximale, le vent souffle par rafales et la commande n'est recalculée que 200 fois par seconde, comme sur un vrai autopilote.
 
-C'est le troisième volet de mon portfolio, après le [simulateur de fusée](https://github.com/zito7/rocket-trajectory-sim) et l'[outil de mécanique orbitale](https://github.com/zito7/orbital-mechanics-tool).
+Il fait partie d'une petite famille de simulateurs : le [jumeau numérique de fusée](https://github.com/zito7/rocket-digital-twin) pour monter, l'[outil de mécanique orbitale](https://github.com/zito7/orbital-mechanics-tool) pour tourner autour de la Terre, et les [drones de secours pour Haïti](https://github.com/zito7/haiti-drone-relief), où les drones servent enfin à quelque chose de concret.
 
-[Essayer la démo](https://zito7.github.io/drone-control-pid-lqr/) : réglez les gains et regardez les trois drones voler.
+[Essayer la démo](https://zito7.github.io/drone-control-pid-lqr/) : réglez les gains, lancez une rafale et regardez qui panique en premier. (Spoiler : c'est souvent le PID.)
 
 *English: a planar quadrotor simulator comparing cascaded PID, LQR and LQI under wind gusts, with nonlinear dynamics, rotor saturation and a 200 Hz controller, checked against analytic solutions.*
 
