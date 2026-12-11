@@ -39,6 +39,38 @@ def tr(fr: str, en: str) -> str:
     return fr if LANG == "fr" else en
 
 
+# --- Bouton des réglages bien visible ------------------------------------------
+# Sur téléphone, la barre latérale est repliée et le petit « » » en haut à gauche passe
+# inaperçu. On le transforme en vrai bouton « ⚙️ Réglages » qui pulse doucement, et on
+# ajoute un indice sous le titre (seulement sur petit écran).
+st.markdown(f"""
+<style>
+[data-testid="stExpandSidebarButton"] {{
+  display: inline-flex !important; align-items: center; gap: 6px;
+  width: auto !important; height: 38px !important; padding: 0 14px 0 10px !important;
+  border-radius: 999px !important; background: #2a6fdb !important; color: #fff !important;
+  box-shadow: 0 0 0 0 rgba(42,111,219,.55); animation: reglages-pulse 2.2s ease-out infinite;
+}}
+[data-testid="stExpandSidebarButton"] svg {{ fill: #fff !important; color: #fff !important; }}
+[data-testid="stExpandSidebarButton"]::after {{
+  content: "⚙️ {tr('Réglages', 'Settings')}"; font: 600 14px sans-serif; white-space: nowrap;
+}}
+@keyframes reglages-pulse {{
+  0% {{ box-shadow: 0 0 0 0 rgba(42,111,219,.55); }}
+  70% {{ box-shadow: 0 0 0 12px rgba(42,111,219,0); }}
+  100% {{ box-shadow: 0 0 0 0 rgba(42,111,219,0); }}
+}}
+.indice-reglages {{ display: none; }}
+@media (max-width: 760px) {{
+  .indice-reglages {{ display: block; margin: 4px 0 10px; padding: 10px 14px; border-radius: 10px;
+    background: rgba(42,111,219,.12); border: 1px solid rgba(42,111,219,.35); font-size: 14px; }}
+}}
+</style>
+<div class="indice-reglages">👈 {tr("Touche <b>⚙️ Réglages</b> en haut à gauche pour choisir le scénario, le drone et les gains des pilotes.",
+                                  "Tap <b>⚙️ Settings</b> at the top left to pick the scenario, the drone and the autopilot gains.")}</div>
+""", unsafe_allow_html=True)
+
+
 def num(x: float, fmt: str = ".1f") -> str:
     s = format(x, fmt)
     return s.replace(",", " ").replace(".", ",") if LANG == "fr" else s
