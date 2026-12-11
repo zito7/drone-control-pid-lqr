@@ -11,11 +11,11 @@ Le drone n'est pas idéal : sa dynamique est non linéaire, ses rotors ont une p
 
 C'est le troisième volet de mon portfolio, après le [simulateur de fusée](https://github.com/zito7/rocket-trajectory-sim) et l'[outil de mécanique orbitale](https://github.com/zito7/orbital-mechanics-tool).
 
-[Essayer la démo](https://drone-control-pid-lqr.streamlit.app/) : réglez les gains et regardez les trois drones voler.
+[Essayer la démo](https://zito7.github.io/drone-control-pid-lqr/) : réglez les gains et regardez les trois drones voler.
 
 *English: a planar quadrotor simulator comparing cascaded PID, LQR and LQI under wind gusts, with nonlinear dynamics, rotor saturation and a 200 Hz controller, checked against analytic solutions.*
 
-[![L'application](docs/app.png)](https://drone-control-pid-lqr.streamlit.app/)
+[![L'application](docs/app.png)](https://zito7.github.io/drone-control-pid-lqr/)
 
 ## L'essayer chez soi
 
