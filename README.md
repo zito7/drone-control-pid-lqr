@@ -1,7 +1,9 @@
 # Drone : PID contre LQR
 
 [![CI](https://github.com/zito7/drone-control-pid-lqr/actions/workflows/ci.yml/badge.svg)](https://github.com/zito7/drone-control-pid-lqr/actions/workflows/ci.yml)
-[![Démo Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://drone-control-pid-lqr.streamlit.app/)
+[![Démo Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://zito7.github.io/drone-control-pid-lqr/)
+
+**▶ Démo : [zito7.github.io/drone-control-pid-lqr](https://zito7.github.io/drone-control-pid-lqr/)**, qui tourne entièrement dans ton navigateur (Python en WebAssembly via [stlite](https://github.com/whitphx/stlite)). Pas de serveur, donc rien qui s'endort.
 
 En cours de commande, on apprend le PID et le LQR sur papier, mais on les voit rarement se battre contre le même coup de vent. J'ai donc construit un drone simulé et je lui ai donné trois pilotes : un PID en cascade, un LQR et un LQR avec action intégrale (LQI). Les trois volent côte à côte dans la démo, et on peut changer leurs réglages en direct.
 
